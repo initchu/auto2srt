@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/upload.py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "api/progress/[task_id].py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "api/download/[task_id].py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "index.html",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/upload",
+      "dest": "api/upload.py"
+    },
+    {
+      "src": "/api/progress/(.*)",
+      "dest": "api/progress/[task_id].py"
+    },
+    {
+      "src": "/api/download/(.*)",
+      "dest": "api/download/[task_id].py"
+    },
+    {
+      "src": "/",
+      "dest": "index.html"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# 依赖目录
+node_modules/
+.venv/
+
+# 数据目录
+data/
+
+# 环境变量文件
+.env
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.temp
+
+# IDE配置文件
+.vscode/
+.idea/
+
+# 操作系统文件
+Thumbs.db
+.DS_Store
+
+# 编译文件
+__pycache__/
+*.pyc
+
+# 部署文件
+.now/
+.vercel/

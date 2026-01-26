@@ -1,0 +1,9 @@
+Flask
+Werkzeug
+moviepy
+requests
+python-dotenv
+numpy
+imageio
+imageio_ffmpeg
+proglog

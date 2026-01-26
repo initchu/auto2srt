@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频自动生成字幕工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        
+        .file-input {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .file-input:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        
+        .file-input.active {
+            border-color: #4CAF50;
+            background-color: #f0fff4;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+            }
+        }
+        
+        .file-input input[type="file"] {
+            display: none;
+        }
+        
+        .file-label {
+            display: block;
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .file-name {
+            font-weight: bold;
+            color: #333;
+            margin-top: 10px;
+            word-break: break-all;
+        }
+        
+        .file-info {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .format-selector {
+            margin-bottom: 20px;
+        }
+        
+        .format-selector label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .format-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .format-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .format-option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .format-option input[type="radio"]:checked + label {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-small {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-small:hover {
+            background: #e0e0e0;
+            transform: translateY(-1px);
+        }
+        
+        .btn-small.btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        
+        .btn-small.btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #69438a 100%);
+        }
+        
+        .settings-section {
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+            overflow: hidden;
+        }
+        
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f0f0f0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .settings-header h2 {
+            color: #333;
+            font-size: 18px;
+            margin: 0;
+        }
+        
+        .settings-content {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+        
+        .settings-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+        
+        .settings-message.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            display: block;
+        }
+        
+        .settings-message.error {
+            background: #ffebee;
+            color: #c62828;
+            display: block;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn.loading {
+            background: #667eea;
+            cursor: wait;
+        }
+        
+        .btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .progress-section {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+            border-radius: 10px;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.4),
+                transparent
+            );
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .result-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .download-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .download-btn:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(76, 175, 80, 0.3);
+        }
+        
+        .subtitle-content {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f9f9f9;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .subtitle-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .subtitle-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .subtitle-content::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        .subtitle-content::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid #c62828;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .success-message {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid #2e7d32;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .file-input {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>视频自动生成字幕工具</h1>
+        
+        <div class="settings-section">
+            <div class="settings-header">
+                <h2>API 配置</h2>
+                <button class="btn-small" id="toggleSettings">显示配置</button>
+            </div>
+            <div class="settings-content" id="settingsContent" style="display: none;">
+                <div class="form-group">
+                    <label for="appId">APP ID</label>
+                    <input type="text" id="appId" placeholder="请输入火山引擎APP ID">
+                </div>
+                <div class="form-group">
+                    <label for="accessToken">Access Token</label>
+                    <input type="text" id="accessToken" placeholder="请输入火山引擎Access Token">
+                </div>
+                <button class="btn-small btn-primary" id="saveSettings">保存配置</button>
+                <div class="settings-message" id="settingsMessage"></div>
+            </div>
+        </div>
+        
+        <div class="upload-section">
+            <div class="file-input" id="fileInput">
+                <input type="file" id="videoFile" accept="video/mp4">
+                <label for="videoFile" class="file-label">
+                    <strong>点击或拖拽文件到此处上传</strong>
+                    <br>
+                    <small>支持 MP4 格式视频文件</small>
+                </label>
+                <div class="file-name" id="fileName">未选择文件</div>
+                <div class="file-info" id="fileInfo">最大文件大小：100MB</div>
+            </div>
+            
+            <div class="format-selector">
+                <label>输出格式</label>
+                <div class="format-options">
+                    <div class="format-option">
+                        <input type="radio" id="formatSrt" name="format" value="srt" checked>
+                        <label for="formatSrt">SRT格式（带时间戳）</label>
+                    </div>
+                    <div class="format-option">
+                        <input type="radio" id="formatTxt" name="format" value="txt">
+                        <label for="formatTxt">TXT格式（纯文本）</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" id="uploadBtn" disabled>上传并生成字幕</button>
+        </div>
+        
+        <div class="progress-section" id="progressSection">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">准备上传...</div>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <div class="result-header">
+                <h2>生成结果</h2>
+                <a href="" id="downloadLink" class="download-btn" download>下载字幕文件</a>
+            </div>
+            <div class="subtitle-content" id="subtitleContent"></div>
+        </div>
+        
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+    </div>
+    
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('videoFile');
+            const fileInputArea = document.getElementById('fileInput');
+            const fileName = document.getElementById('fileName');
+            const fileInfo = document.getElementById('fileInfo');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const progressSection = document.getElementById('progressSection');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const resultSection = document.getElementById('resultSection');
+            const subtitleContent = document.getElementById('subtitleContent');
+            const downloadLink = document.getElementById('downloadLink');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            
+            // 设置相关元素
+            const toggleSettings = document.getElementById('toggleSettings');
+            const settingsContent = document.getElementById('settingsContent');
+            const appIdInput = document.getElementById('appId');
+            const accessTokenInput = document.getElementById('accessToken');
+            const saveSettings = document.getElementById('saveSettings');
+            const settingsMessage = document.getElementById('settingsMessage');
+            
+            // API基础URL - Vercel部署地址
+            const API_BASE_URL = 'https://auto-srt.vercel.app/api';
+            
+            // 初始化设置
+            initSettings();
+            
+            // 显示/隐藏设置面板
+            toggleSettings.addEventListener('click', function() {
+                if (settingsContent.style.display === 'none') {
+                    settingsContent.style.display = 'block';
+                    toggleSettings.textContent = '隐藏配置';
+                } else {
+                    settingsContent.style.display = 'none';
+                    toggleSettings.textContent = '显示配置';
+                }
+            });
+            
+            // 保存设置
+            saveSettings.addEventListener('click', function() {
+                const appId = appIdInput.value.trim();
+                const accessToken = accessTokenInput.value.trim();
+                
+                if (!appId || !accessToken) {
+                    showSettingsMessage('请填写完整的API配置', 'error');
+                    return;
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('autoSrtAppId', appId);
+                localStorage.setItem('autoSrtAccessToken', accessToken);
+                
+                showSettingsMessage('API配置保存成功！', 'success');
+            });
+            
+            // 初始化设置
+            function initSettings() {
+                // 从本地存储加载配置
+                const savedAppId = localStorage.getItem('autoSrtAppId');
+                const savedAccessToken = localStorage.getItem('autoSrtAccessToken');
+                
+                if (savedAppId) {
+                    appIdInput.value = savedAppId;
+                }
+                if (savedAccessToken) {
+                    accessTokenInput.value = savedAccessToken;
+                }
+                
+                // 检查是否有配置
+                if (savedAppId && savedAccessToken) {
+                    showSettingsMessage('已加载保存的API配置', 'success');
+                    setTimeout(() => {
+                        settingsMessage.style.display = 'none';
+                    }, 3000);
+                }
+            }
+            
+            // 显示设置消息
+            function showSettingsMessage(message, type) {
+                settingsMessage.textContent = message;
+                settingsMessage.className = `settings-message ${type}`;
+                
+                setTimeout(() => {
+                    settingsMessage.style.display = 'none';
+                }, 5000);
+            }
+            
+            // 获取API配置
+            function getApiConfig() {
+                const appId = appIdInput.value.trim();
+                const accessToken = accessTokenInput.value.trim();
+                
+                if (!appId || !accessToken) {
+                    showError('请先配置API密钥');
+                    return null;
+                }
+                
+                return { appId, accessToken };
+            }
+            
+            // 文件选择处理
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    
+                    // 检查文件大小
+                    const maxSize = 100 * 1024 * 1024; // 100MB
+                    if (file.size > maxSize) {
+                        showError('文件大小超过限制（最大100MB）');
+                        fileInput.value = '';
+                        return;
+                    }
+                    
+                    fileName.textContent = file.name;
+                    fileInfo.textContent = `文件大小：${formatFileSize(file.size)} | 最大文件大小：100MB`;
+                    fileInputArea.classList.add('active');
+                    uploadBtn.disabled = false;
+                    hideError();
+                }
+            });
+            
+            // 拖拽上传处理
+            fileInputArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                fileInputArea.classList.add('active');
+            });
+            
+            fileInputArea.addEventListener('dragleave', function() {
+                if (!fileInput.files.length) {
+                    fileInputArea.classList.remove('active');
+                }
+            });
+            
+            fileInputArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                if (e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    
+                    // 检查文件大小
+                    const maxSize = 100 * 1024 * 1024; // 100MB
+                    if (file.size > maxSize) {
+                        showError('文件大小超过限制（最大100MB）');
+                        return;
+                    }
+                    
+                    fileInput.files = e.dataTransfer.files;
+                    fileName.textContent = file.name;
+                    fileInfo.textContent = `文件大小：${formatFileSize(file.size)} | 最大文件大小：100MB`;
+                    fileInputArea.classList.add('active');
+                    uploadBtn.disabled = false;
+                    hideError();
+                }
+            });
+            
+            // 上传按钮点击事件
+            uploadBtn.addEventListener('click', function() {
+                const file = fileInput.files[0];
+                if (!file) {
+                    showError('请先选择视频文件');
+                    return;
+                }
+                
+                const format = document.querySelector('input[name="format"]:checked').value;
+                
+                // 重置状态
+                hideError();
+                hideSuccess();
+                progressSection.style.display = 'block';
+                resultSection.style.display = 'none';
+                
+                // 设置按钮加载状态
+                uploadBtn.disabled = true;
+                uploadBtn.classList.add('loading');
+                uploadBtn.textContent = '处理中...';
+                
+                // 获取API配置
+                const apiConfig = getApiConfig();
+                if (!apiConfig) {
+                    return;
+                }
+                
+                // 创建FormData
+                const formData = new FormData();
+                formData.append('video', file);
+                formData.append('format', format);
+                formData.append('app_id', apiConfig.appId);
+                formData.append('access_token', apiConfig.accessToken);
+                
+                // 上传文件
+                uploadFile(formData);
+            });
+            
+            // 上传文件函数
+            function uploadFile(formData) {
+                const xhr = new XMLHttpRequest();
+                
+                xhr.upload.addEventListener('progress', function(e) {
+                    if (e.lengthComputable) {
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        progressFill.style.width = percentComplete + '%';
+                        progressText.textContent = `上传中... ${Math.round(percentComplete)}%`;
+                    }
+                });
+                
+                xhr.addEventListener('load', function() {
+                    if (xhr.status === 200) {
+                        const response = JSON.parse(xhr.responseText);
+                        if (response.success) {
+                            const taskId = response.task_id;
+                            progressText.textContent = '文件上传完成，开始处理...';
+                            checkProgress(taskId);
+                        } else {
+                            showError(response.message || '上传失败');
+                            progressSection.style.display = 'none';
+                            resetUploadButton();
+                        }
+                    } else {
+                        showError('上传请求失败');
+                        progressSection.style.display = 'none';
+                        resetUploadButton();
+                    }
+                });
+                
+                xhr.addEventListener('error', function() {
+                    showError('网络错误，请重试');
+                    progressSection.style.display = 'none';
+                    resetUploadButton();
+                });
+                
+                xhr.addEventListener('abort', function() {
+                    showError('上传已取消');
+                    progressSection.style.display = 'none';
+                    resetUploadButton();
+                });
+                
+                xhr.open('POST', `${API_BASE_URL}/upload`, true);
+                xhr.send(formData);
+            }
+            
+            // 检查处理进度
+            function checkProgress(taskId) {
+                const xhr = new XMLHttpRequest();
+                
+                xhr.addEventListener('load', function() {
+                    if (xhr.status === 200) {
+                        const response = JSON.parse(xhr.responseText);
+                        
+                        if (response.success) {
+                            const status = response.status;
+                            const progress = response.progress || 0;
+                            const message = response.message;
+                            
+                            progressFill.style.width = progress + '%';
+                            progressText.textContent = message;
+                            
+                            if (status === 'completed') {
+                                // 显示结果
+                                showResult(response.result, response.file_url);
+                                progressSection.style.display = 'none';
+                                showSuccess('字幕生成完成！');
+                                resetUploadButton();
+                            } else if (status === 'failed') {
+                                showError(message || '处理失败');
+                                progressSection.style.display = 'none';
+                                resetUploadButton();
+                            } else {
+                                // 继续轮询
+                                setTimeout(() => checkProgress(taskId), 2000);
+                            }
+                        } else {
+                            showError(response.message || '获取进度失败');
+                            progressSection.style.display = 'none';
+                            resetUploadButton();
+                        }
+                    } else {
+                        showError('获取进度请求失败');
+                        progressSection.style.display = 'none';
+                        resetUploadButton();
+                    }
+                });
+                
+                xhr.addEventListener('error', function() {
+                    showError('网络错误，请重试');
+                    progressSection.style.display = 'none';
+                    resetUploadButton();
+                });
+                
+                xhr.open('GET', `${API_BASE_URL}/progress/${taskId}`, true);
+                xhr.send();
+            }
+            
+            // 显示结果
+            function showResult(subtitleContent, fileUrl) {
+                document.getElementById('subtitleContent').textContent = subtitleContent;
+                document.getElementById('downloadLink').href = fileUrl;
+                resultSection.style.display = 'block';
+            }
+            
+            // 显示错误信息
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                setTimeout(() => {
+                    errorMessage.style.display = 'none';
+                }, 5000);
+            }
+            
+            // 隐藏错误信息
+            function hideError() {
+                errorMessage.style.display = 'none';
+            }
+            
+            // 显示成功信息
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+            }
+            
+            // 隐藏成功信息
+            function hideSuccess() {
+                successMessage.style.display = 'none';
+            }
+            
+            // 重置上传按钮
+            function resetUploadButton() {
+                uploadBtn.disabled = false;
+                uploadBtn.classList.remove('loading');
+                uploadBtn.textContent = '上传并生成字幕';
+            }
+            
+            // 格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // 显示加载遮罩
+            function showLoading() {
+                loadingOverlay.style.display = 'flex';
+            }
+            
+            // 隐藏加载遮罩
+            function hideLoading() {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
