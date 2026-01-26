@@ -5,29 +5,6 @@
 - **SRT格式**：包含序号、时间戳和文本内容（默认格式）
 - **TXT格式**：只包含纯文本内容，不包含时间点
 
-## 技术栈
-- **前端**：HTML5 + CSS3 + JavaScript
-- **后端**：Python + Flask + Vercel Serverless Functions
-- **核心功能**：MoviePy（音频提取） + 火山引擎ASR API（语音识别）
-- **部署**：GitHub Pages（前端） + Vercel（后端）
-
-## 项目结构
-```
-auto-srt/
-├── index.html          # 前端静态页面
-├── api/                # Vercel Serverless Functions
-│   ├── upload.py       # 文件上传处理
-│   ├── progress/       # 进度查询处理
-│   │   └── [task_id].py
-│   ├── download/       # 文件下载处理
-│   │   └── [task_id].py
-│   └── requirements.txt # 后端依赖
-├── vercel.json         # Vercel配置文件
-├── .gitignore          # Git忽略文件
-├── .env.example        # 环境变量示例
-└── data/               # 数据存储目录
-```
-
 ## 部署步骤
 
 ### 1. 配置API密钥
@@ -107,15 +84,3 @@ python api/upload.py
 ```bash
 python test_api.py
 ```
-
-## 故障排查
-
-### 常见问题
-1. **上传失败**：检查文件大小和格式是否符合要求
-2. **处理失败**：检查 API 密钥是否正确，火山引擎服务是否开通
-3. **进度查询失败**：检查网络连接和 Vercel 部署状态
-4. **下载失败**：检查文件是否生成成功
-
-### 日志查看
-- **前端**：使用浏览器开发者工具查看控制台日志
-- **后端**：在 Vercel 控制台查看函数日志
